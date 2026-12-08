@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Legora",
+    "claim": "Legora, a legal AI company, runs its whole site on Framer. 30 editors ship 40+ updates a week.",
+    "url": "https://www.framer.com/stories/legora/",
+    "tags": [
+      "legal",
+      "multilingual",
+      "partner"
+    ]
+  },
+  {
+    "name": "(RED)",
+    "claim": "(RED), a non-profit, moved its site from an outside developer to its own team using Framer.",
+    "url": "https://www.framer.com/stories/red/",
+    "tags": [
+      "nonprofit",
+      "charity",
+      "campaigns"
+    ]
+  }
+]

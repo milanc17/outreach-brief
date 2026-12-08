@@ -1,0 +1,169 @@
+{
+ "company": "AkzoNobel",
+ "domain": "akzonobel.com",
+ "run_date": "2026-12-08",
+ "sender": "Milan",
+ "logo": "logos/akzonobel.png",
+ "why": "Its merger, expected to close in early 2027, will create Axanzo, which has no live website yet; Diana announced the name and leads communications, making her the person to ask about a launch site.",
+ "signals": [
+  {
+   "type": "rebrand",
+   "strength": "strong",
+   "date": "2026-10-15",
+   "evidence": "Axanzo name announced October 15; EU conditional approval November 6. Closing is expected in early 2027, pending remaining approvals. axanzo.com had no live site on December 8.",
+   "source": "Axanzo name announcement",
+   "url": "https://www.akzonobel.com/en/media/media-releases/akzonobel-and-axalta-to-be-called-axanzo-following-merger",
+   "also": [
+    [
+     "EU conditional approval",
+     "https://www.akzonobel.com/en/media/media-releases/european-commission-approves-akzonobel-and-axalta-merger-of-equals"
+    ]
+   ]
+  },
+  {
+   "type": "divestment",
+   "strength": "weak",
+   "date": "2026-12-01",
+   "evidence": "Completed the sale of its Indonesia decorative paints joint venture, the first closing of its South East Asia divestments.",
+   "source": "AkzoNobel media release",
+   "url": "https://www.akzonobel.com/en/media/media-releases/akzonobel-completes-sale-of-indonesia-decorative-paints-business-to-nippon-paint"
+  }
+ ],
+ "supporting": [
+  {
+   "name": "Website complexity",
+   "status": "verified",
+   "observation": "Interpon, AkzoNobel’s powder coatings brand, lists 19,804 pages across about 60 country and language versions: more than 10x the peer median. Sitemap page count against specialist and global coatings peers.",
+   "hypothesis": "More pages and versions may mean more to manage.",
+   "links": [
+    [
+     "Interpon sitemap",
+     "https://www.interpon.com/sitemap.xml"
+    ]
+   ]
+  },
+  {
+   "name": "Disconnected infrastructure",
+   "status": "verified",
+   "observation": "Brand sites run on different platforms: corporate, Dulux UK and Interpon on Adobe AEM, Flexa on Next.js, Sikkens Wood Coatings on TYPO3. Platform check of public sites.",
+   "hypothesis": "Publishing may be fragmented across brands.",
+   "links": [
+    [
+     "Corporate site",
+     "https://www.akzonobel.com"
+    ],
+    [
+     "Dulux UK",
+     "https://www.dulux.co.uk"
+    ],
+    [
+     "Interpon",
+     "https://www.interpon.com"
+    ],
+    [
+     "Flexa",
+     "https://www.flexa.nl"
+    ],
+    [
+     "Sikkens Wood Coatings",
+     "https://www.sikkens-wood-coatings.com"
+    ]
+   ]
+  },
+  {
+   "name": "Localization",
+   "status": "unverified",
+   "observation": "Not checked in the case.",
+   "hypothesis": "",
+   "links": []
+  }
+ ],
+ "leads": [],
+ "contact": {
+  "name": "Diana Abrahams",
+  "title": "Director of Communications",
+  "why": "Diana shared the Axanzo name reveal and is a named media contact on the announcement. Her direct involvement gives me a reason to ask how the new corporate site will help introduce Axanzo to the public.",
+  "source": [
+   "Axanzo announcement (Axalta)",
+   "https://ir.axalta.com/news/press-releases/detail/693/akzonobel-and-axalta-to-be-called-axanzo-following-merger"
+  ],
+  "provided": false,
+  "alternates": [
+   {
+    "name": "Mignon d’Arnaud",
+    "title": "Director of Global Brand and Marketing Communications",
+    "url": "https://www.linkedin.com/in/mignondarnaud"
+   },
+   {
+    "name": "Raymond Vlietstra",
+    "title": "Head of Digital and E-commerce",
+    "url": "https://www.linkedin.com/in/raymondvlietstra"
+   }
+  ]
+ },
+ "angle": {
+  "doing": "Preparing to launch as Axanzo after the merger with Axalta. axanzo.com is not live yet.",
+  "criteria": "No public success criteria for the launch yet.",
+  "fit": "Framer fits a launch site Communications can build and edit itself, alongside AEM, with pages brands could reuse. Interpon’s scale and the platform mix make the rollout question concrete.",
+  "proof": {
+   "name": "",
+   "claim": "Framer lets a team design, build and publish its own site.",
+   "url": "https://www.framer.com/"
+  },
+  "risk": "AEM is the corporate platform, and the combined company may keep launch decisions until closing. Communications may not own the site.",
+  "question": "What do you want people to understand about Axanzo when it launches?"
+ },
+ "channel_why": "Email goes first: the launch is a formal work topic, and her reveal post is two months old. If the email bounces, send the LinkedIn note the same day.",
+ "sequence": "Pre-warm: like Diana’s Axanzo name post (Tue Dec 8) → Email: ask what people should understand about Axanzo at launch (Wed Dec 9) → LinkedIn: ask how the brands will pick up the new identity (Mon Dec 14) → Call: discuss the launch site and ask for 20 minutes (Thu Dec 17)",
+ "email": {
+  "subject": "Axanzo at launch",
+  "greeting": "Hi Diana,",
+  "body": "I saw you shared the Axanzo name in October. With EU approval in November and closing expected in early 2027, axanzo.com is registered but not live yet.\n\nIn 20 minutes I can show how a communications team builds and edits a launch site itself in Framer, alongside AEM, whenever you need it live.\n\nWhat do you want people to understand about Axanzo when it launches?",
+  "signoff": "Milan"
+ },
+ "linkedin": "Hi Diana, following my email on the Axanzo launch: Interpon alone has about 20,000 pages in roughly 60 versions. How will the brands pick up the new identity?",
+ "call": {
+  "opener": "Hi Diana, it’s Milan from Framer. I wrote last week about the Axanzo launch and what Communications wants people to understand about it. I’m not calling about replacing AEM, only the launch site. Is now a bad time for one question?",
+  "questions": [
+   "Does axanzo.com need to be live on the day the merger closes, and what should it say first?",
+   "AkzoNobel’s brand sites run on AEM, Next.js and TYPO3. How will each of them pick up the new identity?"
+  ],
+  "objection": {
+   "q": "“We can’t discuss the combined company before closing.”",
+   "a": "Understood. I’m not asking about the deal, only how your team plans to publish the launch site. If it’s easier, we can talk in early January."
+  },
+  "ask": "Would 20 minutes on Monday, December 21, or Tuesday, December 22, work? I’ll bring an example launch site and show how brands could reuse its pages. If closing rules or the holidays get in the way, the first week of January."
+ },
+ "flags": [
+  {
+   "kind": "check",
+   "text": "Assumption to confirm: axanzo.com must be live on closing day."
+  },
+  {
+   "kind": "check",
+   "text": "Closing is expected in early 2027, pending remaining approvals. The team may not discuss the combined company before then."
+  },
+  {
+   "kind": "check",
+   "text": "Diana’s profile reportedly lists the website in her remit. Confirm who owns the launch site."
+  },
+  {
+   "kind": "check",
+   "text": "Framer check: no Framer markers found on the homepage on Dec 8. No public evidence of Framer usage found."
+  },
+  {
+   "kind": "check",
+   "text": "Found via the Axanzo announcement and Diana’s LinkedIn post: confirm the person and current role on LinkedIn."
+  },
+  {
+   "kind": "check",
+   "text": "No email: find a verified work address before emailing."
+  }
+ ],
+ "method": {
+  "searches": 0,
+  "notes": [
+   "Reviewed case work from the Framer GTM case (checked Dec 8, 2026). Not a live run."
+  ]
+ }
+}

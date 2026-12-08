@@ -1,0 +1,150 @@
+{
+ "company": "Diabetes UK",
+ "domain": "diabetes.org.uk",
+ "run_date": "2026-12-08",
+ "sender": "Milan",
+ "logo": "logos/diabetes-uk.png",
+ "why": "Building a new website to extend its reach and raise more money; James leads engagement and fundraising, so he’s responsible for those results.",
+ "signals": [
+  {
+   "type": "redesign",
+   "strength": "strong",
+   "date": "2026-10-01",
+   "evidence": "The Digital Delivery Manager ad is for delivering a new website with agency partners. Applications closed Oct 22.",
+   "source": "Digital Delivery Manager ad",
+   "url": "https://mycareer.diabetes.org.uk/jobs/job/Digital-Delivery-Manager/1350"
+  },
+  {
+   "type": "event",
+   "strength": "medium",
+   "date": "2026-11-17",
+   "evidence": "The Mass Participation Manager ad is for growing, testing and launching virtual fundraising events. Applications closed Dec 7.",
+   "source": "Mass Participation Manager ad",
+   "url": "https://mycareer.diabetes.org.uk/jobs/job/Mass-Participation-Manager-6-month-FTC/1364"
+  }
+ ],
+ "supporting": [
+  {
+   "name": "Disconnected infrastructure",
+   "status": "verified",
+   "observation": "Campaigns run on separate platforms: the main site on Drupal, Step and Swim22 on Next.js, and fundraising pages on Funraisin. Platform check of public sites.",
+   "hypothesis": "Separate platforms may slow how fast campaign pages go live. Still unknown whether they actually slow the team down.",
+   "links": [
+    [
+     "Main site",
+     "https://www.diabetes.org.uk"
+    ],
+    [
+     "Step",
+     "https://step.diabetes.org.uk"
+    ],
+    [
+     "Swim22",
+     "https://swim22.diabetes.org.uk"
+    ],
+    [
+     "Fundraising pages",
+     "https://fundraise.diabetes.org.uk"
+    ]
+   ]
+  },
+  {
+   "name": "Website complexity",
+   "status": "unverified",
+   "observation": "Not checked in the case.",
+   "hypothesis": "",
+   "links": []
+  },
+  {
+   "name": "Localization",
+   "status": "n/a",
+   "observation": "Not checked in the case.",
+   "hypothesis": "",
+   "links": []
+  }
+ ],
+ "leads": [],
+ "contact": {
+  "name": "James Beeby",
+  "title": "Director of Engagement and Fundraising",
+  "why": "James leads the teams responsible for engaging supporters and raising funds. I’d speak to him about how quickly his team can launch event pages for its next fundraising campaign. Website ownership is an inference.",
+  "source": [
+   "Diabetes UK staff page",
+   "https://www.diabetes.org.uk/about-us/about-the-charity/our-staff/james-beeby"
+  ],
+  "provided": false,
+  "alternates": [
+   {
+    "name": "Suzannah Brown",
+    "title": "Senior Digital Product Lead",
+    "url": "https://www.linkedin.com/in/suzannah-brown-9188061b"
+   },
+   {
+    "name": "Katy Teckkam",
+    "title": "Head of Marketing",
+    "url": "https://www.linkedin.com/in/katy-teckkam-52b3b748"
+   }
+  ]
+ },
+ "angle": {
+  "doing": "Building a new website, and growing virtual fundraising events while it is built.",
+  "criteria": "“transform our reach” and “raise more money.” (Digital Delivery Manager ad)",
+  "fit": "His next campaigns will likely launch while the site is still being built. Shared Framer templates could let his team launch event and campaign pages next to it, without a new build each time.",
+  "proof": {
+   "name": "(RED)",
+   "claim": "(RED), a non-profit, moved its site from an outside developer to its own team using Framer.",
+   "url": "https://www.framer.com/stories/red/"
+  },
+  "risk": "An agency is delivering the new website and may own the platform decision. Framer would sit beside it, not replace it.",
+  "question": "When your team plans a new fundraising campaign, how long does it take to get its pages live?"
+ },
+ "channel_why": "Email goes first: his work address is verified, and as department director he can forward it to his events and digital leads.",
+ "sequence": "Pre-warm: view James’s profile and follow Diabetes UK (Tue Dec 8) → Email: ask how long campaign pages take to go live (Wed Dec 9) → LinkedIn: share the (RED) example and ask about the next campaign (Mon Dec 14) → Call: find out who builds the pages and ask for 20 minutes (Wed Dec 16)",
+ "email": {
+  "subject": "Next campaign",
+  "greeting": "Hi James,",
+  "body": "Diabetes UK is growing its virtual fundraising events while the new website is being built.\n\nStep and Swim22 run as separate sites and fundraising pages sit on Funraisin, so I’m curious what it takes to get a new campaign live today. Framer lets fundraising teams launch event pages themselves, next to the main site, without a new build each time.\n\nWhen your team plans a campaign, how long does it take to get its pages live?",
+  "signoff": "Milan"
+ },
+ "linkedin": "Hi James, I emailed about getting campaign pages live. (RED) moved its site from an outside developer to its own team using Framer; happy to share how. When does your next big campaign launch?",
+ "call": {
+  "opener": "Hi James, it’s Milan from Framer. I emailed last week about how quickly Diabetes UK can get a new fundraising campaign live while the new website is being built. I’m not calling to pitch a new main site. Have you got a minute for one question?",
+  "questions": [
+   "When your team launches a campaign like Step or Swim22, who builds the pages: your team, the agency, or a developer?",
+   "Once the new website is live, will event and campaign pages move onto it, or stay on separate platforms?"
+  ],
+  "objection": {
+   "q": "“Our agency is handling the new website.”",
+   "a": "Makes sense, and I’m not suggesting you change that. My question is about the pages your team launches between releases, like event sign-ups. If those already go live quickly, I’ll leave it there."
+  },
+  "ask": "Would 20 minutes help? I’d show how (RED) runs its pages in-house and what that could mean for your next campaign. I have Friday, December 18, or Monday, December 21, or early January if the team is busy."
+ },
+ "flags": [
+  {
+   "kind": "check",
+   "text": "Whether the separate platforms actually slow the team down is unknown. Ask who builds the campaign pages."
+  },
+  {
+   "kind": "check",
+   "text": "An agency is delivering the new website and may own the platform choice. Ask who decides."
+  },
+  {
+   "kind": "check",
+   "text": "Framer check: no Framer markers found on the homepage on Dec 8. No public evidence of Framer usage found."
+  },
+  {
+   "kind": "check",
+   "text": "Found via the Diabetes UK staff page: confirm the person and current role on LinkedIn."
+  },
+  {
+   "kind": "check",
+   "text": "No email: find a verified work address before emailing."
+  }
+ ],
+ "method": {
+  "searches": 0,
+  "notes": [
+   "Reviewed case work from the Framer GTM case (checked Dec 8, 2026). Not a live run."
+  ]
+ }
+}

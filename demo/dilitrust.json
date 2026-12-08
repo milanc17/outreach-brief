@@ -1,0 +1,158 @@
+{
+ "company": "DiliTrust",
+ "domain": "dilitrust.com",
+ "run_date": "2026-12-08",
+ "sender": "Milan",
+ "logo": "logos/dilitrust.png",
+ "why": "Moving its five-language site from WordPress to a new AI-powered CMS so the team can create pages without developers; Claudia shared the job ad, and the Website Manager role reports to her position.",
+ "signals": [
+  {
+   "type": "migration",
+   "strength": "strong",
+   "date": "2026-11-02",
+   "evidence": "The Website Manager ad describes moving dilitrust.com from WordPress to a new AI-powered CMS in five languages, “so the team can create pages without developers.” Still open on Dec 8.",
+   "source": "Website Manager job ad on Lever",
+   "url": "https://jobs.lever.co/dilitrust/8eee9261-ce86-4f2e-8e66-c1b26b88113c"
+  },
+  {
+   "type": "hiring",
+   "strength": "medium",
+   "date": "2026-11-05",
+   "evidence": "Adding marketing roles, including a Product Marketing Manager to keep website, campaigns and launches coherent.",
+   "source": "Product Marketing Manager job ad on Lever",
+   "url": "https://jobs.lever.co/dilitrust/43b48e67-8077-48b2-998c-e23dac1b77e5"
+  },
+  {
+   "type": "partnership",
+   "strength": "weak",
+   "date": "2026-11-11",
+   "evidence": "DiliTrust partnered with Legora on November 11, and Legora runs its whole site on Framer with 30 editors shipping 40+ updates a week.",
+   "source": "DiliTrust and Legora partnership announcement",
+   "url": "https://www.dilitrust.com/legora-and-dilitrust-partnership/"
+  }
+ ],
+ "supporting": [
+  {
+   "name": "Localization",
+   "status": "verified",
+   "observation": "The English pharma page got a new headline on December 2, while the French and German versions haven’t changed since November 2025. Same page in three languages, compared by last-modified date (checked Dec 8).",
+   "hypothesis": "Translations may wait on developers or a manual process. Sitemap dates can reflect republishing, so compare the pages by eye.",
+   "links": [
+    [
+     "English pharma page",
+     "https://www.dilitrust.com/solutions/industries/pharma"
+    ],
+    [
+     "French pharma page",
+     "https://www.dilitrust.com/fr/solutions/industries/pharma/"
+    ],
+    [
+     "German pharma page",
+     "https://www.dilitrust.com/de/pharma/"
+    ]
+   ]
+  },
+  {
+   "name": "Website complexity",
+   "status": "unverified",
+   "observation": "Not checked in the case.",
+   "hypothesis": "",
+   "links": []
+  },
+  {
+   "name": "Disconnected infrastructure",
+   "status": "unverified",
+   "observation": "Not checked in the case.",
+   "hypothesis": "",
+   "links": []
+  }
+ ],
+ "leads": [],
+ "contact": {
+  "name": "Claudia Colombo",
+  "title": "Global Senior Product Marketing Manager",
+  "why": "Claudia shared the Website Manager vacancy. The new hire will sit in her Product Marketing team, so she has a direct interest in getting product messaging live across five languages with less developer support.",
+  "source": [
+   "Claudia’s LinkedIn post, Nov 12",
+   "https://www.linkedin.com/posts/claudia-colombo-passion4innovation_dilitrust-website-manager-activity-7526576784537182208-eqNq"
+  ],
+  "provided": false,
+  "alternates": [
+   {
+    "name": "Corinne Dentello",
+    "title": "Global Head of Marketing",
+    "url": "https://www.linkedin.com/in/corinnedentello"
+   },
+   {
+    "name": "Alexis Agahi",
+    "title": "Chief Technology Officer",
+    "url": "https://www.linkedin.com/in/alexis-agahi-1017b"
+   }
+  ]
+ },
+ "angle": {
+  "doing": "Moving dilitrust.com from WordPress to a new AI-powered CMS in five languages.",
+  "criteria": "“a site that’s faster to build and run, and more visitors turning into conversations.” (Website Manager ad)",
+  "fit": "Claudia’s team wants to publish product messaging across five languages with less developer support. The pharma page shows what’s at stake: English moves, the other languages lag. Framer’s shared templates and localization tools fit that problem.",
+  "proof": {
+   "name": "Legora",
+   "claim": "Legora, a legal AI company, runs its whole site on Framer. 30 editors ship 40+ updates a week.",
+   "url": "https://www.framer.com/stories/legora/"
+  },
+  "risk": "The new CMS may already be chosen or signed. If it is, step back.",
+  "question": "Is the new CMS already chosen, or still open?"
+ },
+ "channel_why": "Claudia shared the Website Manager role on LinkedIn herself.",
+ "sequence": "Pre-warm: like Claudia’s Website Manager post (Tue Dec 8) → LinkedIn: ask whether the new CMS is still open (Wed Dec 9) → Email: show Legora’s setup against the job ad’s success criteria (Tue Dec 15) → Call: check the CMS decision and ask for 20 minutes (Fri Dec 18)",
+ "email": {
+  "subject": "Five languages, one CMS",
+  "greeting": "Hi Claudia,",
+  "body": "Your Website Manager ad sets a clear bar: a site that’s faster to build and run, with more visitors turning into conversations, across five languages.\n\nLegora, your new partner, runs its whole site on Framer: 30 editors ship 40+ updates a week with no developer handoff.\n\nIf the CMS choice is still open, I’d like to walk you through how they do it, mapped to your five languages, in 20 minutes. Would Thursday, December 17, or Friday, December 18, work?",
+  "signoff": "Regards,\nMilan"
+ },
+ "linkedin": "Hi Claudia, saw you shared the Website Manager role. Moving five languages off WordPress is a big call. Is the new CMS already picked, or still open?",
+ "call": {
+  "opener": "Hi Claudia, it’s Milan from Framer. I’m calling about the Website Manager role you shared, as DiliTrust is moving off WordPress to a new CMS. I sent a note about how Legora runs its site on Framer. Is now a bad time for a quick question?",
+  "questions": [
+   "Where are you in the CMS decision: shortlisted, chosen, or still open?",
+   "When English copy changes, like the pharma page did this month, how do the French and German versions get updated today?"
+  ],
+  "objection": {
+   "q": "“We’ve already chosen a CMS.”",
+   "a": "Makes sense. Is it signed, or still being evaluated? If it’s signed, I’ll step back. If it’s open, 20 minutes on Legora’s setup gives you a benchmark against your own “faster to build and run” criteria."
+  },
+  "ask": "Would 20 minutes on Monday, December 21, or Tuesday, December 22, work? You’d see Legora’s setup and how your five languages would run on it. If the holidays get in the way, the first week of January."
+ },
+ "flags": [
+  {
+   "kind": "check",
+   "text": "The new CMS may already be chosen. The ad names no destination platform. Ask before pitching."
+  },
+  {
+   "kind": "check",
+   "text": "Localization: sitemap dates can reflect republishing. Open the English, French and German pharma pages and compare the text before citing this."
+  },
+  {
+   "kind": "check",
+   "text": "A warm introduction through Legora would be better. Confirm that Framer’s account team knows Legora’s marketing team before asking."
+  },
+  {
+   "kind": "check",
+   "text": "Framer check: no Framer markers found on the homepage on Dec 8. No public evidence of Framer usage found."
+  },
+  {
+   "kind": "check",
+   "text": "Found via public LinkedIn post: confirm the person and current role on LinkedIn."
+  },
+  {
+   "kind": "check",
+   "text": "No email: find a verified work address before emailing."
+  }
+ ],
+ "method": {
+  "searches": 0,
+  "notes": [
+   "Reviewed case work from the Framer GTM case (checked Dec 8, 2026). Not a live run."
+  ]
+ }
+}

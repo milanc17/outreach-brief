@@ -1,0 +1,63 @@
+name: Outreach brief
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: 'Company domain, e.g. acme.com. Use "demo" to render the demo briefs.'
+        required: true
+      contact:
+        description: 'Optional contact, e.g. "Full Name, Title"'
+        required: false
+      peers:
+        description: 'Optional peer domains, comma separated (3 or more for the complexity check)'
+        required: false
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m unittest
+      - run: ./brief demo
+
+  brief:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+      BRIEF_SENDER: ${{ vars.BRIEF_SENDER }}
+      IN_DOMAIN: ${{ inputs.domain }}
+      IN_CONTACT: ${{ inputs.contact }}
+      IN_PEERS: ${{ inputs.peers }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Firecrawl CLI
+        if: env.FIRECRAWL_API_KEY != ''
+        run: npm install -g firecrawl-cli@1.29.0
+      - name: Run
+        run: |
+          set -eu
+          if [ "$IN_DOMAIN" = "demo" ]; then
+            ./brief demo
+          else
+            ./brief "$IN_DOMAIN" --contact "$IN_CONTACT" --peers "$IN_PEERS"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: briefs
+          path: briefs/
