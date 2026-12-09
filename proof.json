@@ -3,6 +3,9 @@
     "name": "Legora",
     "claim": "Legora, a legal AI company, runs its whole site on Framer. 30 editors ship 40+ updates a week.",
     "url": "https://www.framer.com/stories/legora/",
+    "on": "running its whole site in-house",
+    "result": "30 editors now ship 40+ updates a week, and the site has reached 5M+ visitors since launch",
+    "short": "30 editors, 40+ updates a week",
     "tags": [
       "legal",
       "multilingual",
@@ -13,10 +16,53 @@
     "name": "(RED)",
     "claim": "(RED), a non-profit, moved its site from an outside developer to its own team using Framer.",
     "url": "https://www.framer.com/stories/red/",
+    "on": "moving its site from an outside developer to its own team",
+    "result": "the rebuild took one month, it welcomed 37K+ visitors in its launch month, and new campaigns now go live the same day",
+    "short": "new campaigns live the same day",
     "tags": [
       "nonprofit",
       "charity",
       "campaigns"
+    ]
+  },
+  {
+    "name": "Perplexity",
+    "claim": "Perplexity moved its entire marketing site into Framer and ships updates in hours.",
+    "url": "https://www.framer.com/stories/perplexity/",
+    "on": "moving its whole marketing site into Framer",
+    "result": "its team now ships updates in hours and launches globally with one-click translation",
+    "short": "updates shipped in hours",
+    "tags": [
+      "launch",
+      "rebrand",
+      "merger",
+      "global"
+    ]
+  },
+  {
+    "name": "The Telegraph",
+    "claim": "The Telegraph publishes partner campaigns in Framer without developers.",
+    "url": "https://www.framer.com/stories/telegraph/",
+    "on": "publishing partner campaigns without developers",
+    "result": "it launched 20+ partner campaigns and shipped 80% faster",
+    "short": "20+ partner campaigns, 80% faster",
+    "tags": [
+      "media",
+      "campaigns",
+      "event"
+    ]
+  },
+  {
+    "name": "Libra",
+    "claim": "Libra expanded from one to 13 locales in two months on Framer.",
+    "url": "https://www.framer.com/stories/libra/",
+    "on": "expanding from one to 13 locales",
+    "result": "it went from one to 13 locales in two months and reached 300K+ monthly website views",
+    "short": "1 to 13 locales in two months",
+    "tags": [
+      "legal",
+      "multilingual",
+      "localisation"
     ]
   }
 ]

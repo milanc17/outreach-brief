@@ -18,7 +18,8 @@
      "EU conditional approval",
      "https://www.akzonobel.com/en/media/media-releases/european-commission-approves-akzonobel-and-axalta-merger-of-equals"
     ]
-   ]
+   ],
+   "headline": "AkzoNobel and Axalta to be called Axanzo following merger"
   },
   {
    "type": "divestment",
@@ -106,33 +107,21 @@
   "criteria": "No public success criteria for the launch yet.",
   "fit": "Framer fits a launch site Communications can build and edit itself, alongside AEM, with pages brands could reuse. Interpon’s scale and the platform mix make the rollout question concrete.",
   "proof": {
-   "name": "",
-   "claim": "Framer lets a team design, build and publish its own site.",
-   "url": "https://www.framer.com/"
+   "name": "Perplexity",
+   "claim": "Perplexity moved its entire marketing site into Framer and ships updates in hours.",
+   "url": "https://www.framer.com/stories/perplexity/",
+   "on": "moving its whole marketing site into Framer",
+   "result": "its team now ships updates in hours and launches globally with one-click translation",
+   "short": "updates shipped in hours",
+   "tags": [
+    "launch",
+    "rebrand",
+    "merger",
+    "global"
+   ]
   },
   "risk": "AEM is the corporate platform, and the combined company may keep launch decisions until closing. Communications may not own the site.",
   "question": "What do you want people to understand about Axanzo when it launches?"
- },
- "channel_why": "Email goes first: the launch is a formal work topic, and her reveal post is two months old. If the email bounces, send the LinkedIn note the same day.",
- "sequence": "Pre-warm: like Diana’s Axanzo name post (Tue Dec 8) → Email: ask what people should understand about Axanzo at launch (Wed Dec 9) → LinkedIn: ask how the brands will pick up the new identity (Mon Dec 14) → Call: discuss the launch site and ask for 20 minutes (Thu Dec 17)",
- "email": {
-  "subject": "Axanzo at launch",
-  "greeting": "Hi Diana,",
-  "body": "I saw you shared the Axanzo name in October. With EU approval in November and closing expected in early 2027, axanzo.com is registered but not live yet.\n\nIn 20 minutes I can show how a communications team builds and edits a launch site itself in Framer, alongside AEM, whenever you need it live.\n\nWhat do you want people to understand about Axanzo when it launches?",
-  "signoff": "Milan"
- },
- "linkedin": "Hi Diana, following my email on the Axanzo launch: Interpon alone has about 20,000 pages in roughly 60 versions. How will the brands pick up the new identity?",
- "call": {
-  "opener": "Hi Diana, it’s Milan from Framer. I wrote last week about the Axanzo launch and what Communications wants people to understand about it. I’m not calling about replacing AEM, only the launch site. Is now a bad time for one question?",
-  "questions": [
-   "Does axanzo.com need to be live on the day the merger closes, and what should it say first?",
-   "AkzoNobel’s brand sites run on AEM, Next.js and TYPO3. How will each of them pick up the new identity?"
-  ],
-  "objection": {
-   "q": "“We can’t discuss the combined company before closing.”",
-   "a": "Understood. I’m not asking about the deal, only how your team plans to publish the launch site. If it’s easier, we can talk in early January."
-  },
-  "ask": "Would 20 minutes on Monday, December 21, or Tuesday, December 22, work? I’ll bring an example launch site and show how brands could reuse its pages. If closing rules or the holidays get in the way, the first week of January."
  },
  "flags": [
   {

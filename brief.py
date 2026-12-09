@@ -3,7 +3,7 @@
 
 Nothing is ever sent. Every output is a draft for a person to review.
 Usage: ./brief acme.com [--company NAME] [--contact "Full Name, Title"] [--peers a.com,b.com,c.com]
-                        [--sender NAME] [--no-search] [--out DIR]
+                        [--sender NAME] [--team NAME] [--no-search] [--out DIR]
        ./brief demo [--live]
 """
 import argparse, base64, datetime as dt, email.utils, html, json, os, re, shutil, statistics
@@ -125,21 +125,21 @@ FIT_WEB = "Framer lets a marketing team design, build and publish its own site, 
 FIT_LAUNCH = "Framer lets a communications team build and edit a launch site itself, so a new name can go live when it is needed."
 FIT_TEAM = "Framer lets marketing teams launch pages themselves, without a new developer build each time."
 TYPES = {
-    "migration": dict(label="CMS migration", strength="strong", doing="moving its website to a new CMS", subject="CMS move", fit=FIT_WEB, obj="cms",
+    "migration": dict(usually="when page changes still go through developers, the new CMS ends up as slow as the old one", label="CMS migration", strength="strong", doing="moving its website to a new CMS", subject="CMS move", fit=FIT_WEB, obj="cms",
                       q="Is the new CMS already chosen, or still open?", risk="The destination CMS may already be chosen. Ask before pitching."),
-    "redesign": dict(label="Website redesign", strength="strong", doing="planning a new website", subject="New website", fit=FIT_WEB, obj="agency",
+    "redesign": dict(usually="when every new page still needs a developer or agency, the new site falls behind the team’s plans within months", label="Website redesign", strength="strong", doing="planning a new website", subject="New website", fit=FIT_WEB, obj="agency",
                      q="Is the new site still being scoped, or already with an agency?", risk="An agency may already own the build and the platform choice."),
-    "rebrand": dict(label="Rebrand", strength="strong", doing="preparing a rebrand", subject="Rebrand launch", fit=FIT_LAUNCH, obj="closing",
+    "rebrand": dict(usually="when a launch site waits on the main platform’s release cycle, it goes live with less than the brand needs, and every later update joins the same queue", label="Rebrand", strength="strong", doing="preparing a rebrand", subject="Rebrand launch", fit=FIT_LAUNCH, obj="closing",
                     q="What do you want people to understand about the new brand when it launches?", risk="The new site may be planned inside the current platform or with an agency."),
-    "bottleneck": dict(label="Website bottleneck", strength="strong", doing="trying to publish without developers", subject="Publishing speed", fit=FIT_WEB, obj="agency",
+    "bottleneck": dict(usually="when every page change waits for a developer, campaigns go live later than planned", label="Website bottleneck", strength="strong", doing="trying to publish without developers", subject="Publishing speed", fit=FIT_WEB, obj="agency",
                        q="Who builds new pages today?", risk="The bottleneck may be a process problem, not a platform problem."),
-    "merger": dict(label="Acquisition or merger", strength="medium", doing="going through a merger or acquisition", subject="Merger and site", fit=FIT_LAUNCH, obj="closing",
+    "merger": dict(usually="when the combined company’s site waits on two platforms and two teams, it launches late or thin", label="Acquisition or merger", strength="medium", doing="going through a merger or acquisition", subject="Merger and site", fit=FIT_LAUNCH, obj="closing",
                    q="Is a site for the combined company planned for closing day?", risk="The team may not discuss the combined company before closing."),
-    "leader": dict(label="New leader", strength="medium", doing="has a new marketing, brand or digital leader", subject="New role", fit=FIT_TEAM, obj="generic",
+    "leader": dict(usually="new marketing leaders spend their first months waiting on developer tickets for page changes", label="New leader", strength="strong", doing="welcoming a new marketing, brand or digital leader", subject="New role", fit=FIT_TEAM, obj="generic",
                    q="What are your first priorities for the website?", risk="A new leader may keep the current platform and agency for the first months."),
-    "hiring": dict(label="Hiring push (web role)", strength="medium", doing="hiring for web, digital or brand roles", subject="Web hiring", fit=FIT_TEAM, obj="generic",
+    "hiring": dict(usually="when a new hire inherits a site only developers can change, their first months go into tickets instead of pages", label="Hiring for the website", strength="medium", doing="hiring for web, digital or brand roles", subject="Web hiring", fit=FIT_TEAM, obj="generic",
                    q="Who owns the website day to day once this role is filled?", risk="A hire alone says little about the platform. The team may be happy with its setup."),
-    "event": dict(label="Dated event", strength="medium", doing="planning an event that needs pages", subject="Event pages", fit=FIT_TEAM, obj="generic",
+    "event": dict(usually="when event pages need their own build, they go live late and leave less time to promote them", label="Timing hint (modifier, not scored)", strength="timing", doing="planning an event that needs pages", subject="Event pages", fit=FIT_TEAM, obj="generic",
                   q="How long does it take to get event pages live today?", risk="Event pages may already have a fixed process or vendor."),
     "partnership": dict(label="Partnership", strength="weak", doing="announced a partnership", subject="Partnership", fit=FIT_TEAM, obj="generic", q="", risk=""),
     "divestment": dict(label="Divestment", strength="weak", doing="completed a divestment", subject="Divestment", fit=FIT_TEAM, obj="generic", q="", risk=""),
@@ -153,12 +153,15 @@ OBJECTIONS = {
 }
 
 
+def lab(s):
+    """Display label: a medium hiring signal is an adjacent role, not the website."""
+    return "Hiring (adjacent role)" if s["type"] == "hiring" and s["strength"] == "medium" else TYPES.get(s["type"], {}).get("label", s["type"])
+
+
 def points(s, t):
     d = pdate(s.get("date"))
     if not d or s.get("strength") not in ("strong", "medium") or d > t or d < months_ago(t):
         return 0
-    if s.get("type") == "leader":
-        return 1  # leadership only
     age = (t - d).days
     return {"strong": 4 if age < 90 else 3, "medium": 2 if age < 90 else 1}[s["strength"]]
 
@@ -177,13 +180,16 @@ def score(signals, t):
     main = signals[mi]
     extra = sorted({signals[i]["type"] for _, i in scored if signals[i]["type"] != main["type"]})[:2]
     age = (t - pdate(main["date"])).days
-    why = "Main signal: %s, %s, %d days old = %d." % (TYPES.get(main["type"], {}).get("label", main["type"]), main["strength"] + (" (leadership only)" if main["type"] == "leader" else ""), age, p)
+    why = "Main signal: %s, %s, %d days old = %d." % (lab(main), main["strength"], age, p)
     if extra:
-        why += " +%d for independent events of a different type: %s." % (len(extra), ", ".join(TYPES[x]["label"] for x in extra))
+        why += " +%d for independent events of a different type: %s." % (len(extra), ", ".join(lab(next(signals[i] for _, i in scored if signals[i]["type"] == x)) for x in extra))
+    hint = next((s for s in signals if s.get("strength") == "timing"), None)
+    if hint:
+        why += " Timing hint: %s, %s (raises urgency, adds no points)." % (TYPES[hint["type"]]["subject"].lower(), nice(pdate(hint["date"])))
     return {"value": p + len(extra), "main": mi, "explanation": why + " Total %d (max 6). Window: since %s." % (p + len(extra), months_ago(t).isoformat())}
 
 
-# ---------- style checks and email fitting ----------
+# ---------- style checks ----------
 BANNED = ["hope this finds you well", "hope you're well", "hope you’re well", "i hope", "game-changer", "game changer", "revolutionary", "cutting-edge",
           "leverage", "synergy", "unlock", "supercharge", "best-in-class", "world-class", "amazing", "exciting opportunity", "touch base",
           "circle back", "you must be", "as a busy", "pick your brain"]
@@ -199,17 +205,19 @@ def style_checks(b):
     em = b.get("email")
     if em:
         body, first = em["body"], em["body"].strip().split("\n")[0]
-        n, subj = wc(body), em["subject"]
+        n, subj, pname = wc(body), em["subject"], b.get("angle", {}).get("proof", {}).get("name", "")
         out.append({"draft": "Email", "checks": [
-            {"rule": "Body 60-80 words", "ok": 60 <= n <= 80, "detail": "%d words" % n},
+            {"rule": "Body 80-140 words", "ok": 80 <= n <= 140, "detail": "%d words" % n},
             {"rule": "Subject 1-4 words, no “your”", "ok": 1 <= wc(subj) <= 4 and "your" not in subj.lower(), "detail": "“%s”" % subj},
             {"rule": "First line is an observation", "ok": not first.rstrip().endswith("?") and not re.match(r"(?i)(i’m|i'm|i am|my name|we are|framer is|it’s|it's)\b", first), "detail": first[:60]},
             {"rule": "Exactly one question", "ok": body.count("?") == 1, "detail": "%d question mark(s)" % body.count("?")},
+            {"rule": "Says what we usually see at Framer", "ok": "What we usually see at Framer" in body, "detail": "found" if "What we usually see at Framer" in body else "missing"},
+            {"rule": "Names a customer or flags missing proof", "ok": bool(pname and pname in body) or any(f["text"].startswith("No matching customer story") for f in b.get("flags", [])), "detail": pname or "no customer, flagged"},
             {"rule": "No banned phrases", "ok": not banned(body + " " + subj), "detail": ", ".join(banned(body + " " + subj)) or "none"}]})
     li = b.get("linkedin")
     if li:
         out.append({"draft": "LinkedIn note", "checks": [
-            {"rule": "Under 200 characters", "ok": len(li) < 200, "detail": "%d characters" % len(li)},
+            {"rule": "Under 300 characters", "ok": len(li) < 300, "detail": "%d characters" % len(li)},
             {"rule": "Exactly one question", "ok": li.count("?") == 1, "detail": "%d question mark(s)" % li.count("?")},
             {"rule": "No banned phrases", "ok": not banned(li), "detail": ", ".join(banned(li)) or "none"}]})
     ca = b.get("call")
@@ -230,20 +238,6 @@ DUTY = re.compile(r"(?i)(lead|own|manage|design|drive|build|develop|run|partner|
 def best_crit(crits):
     """Prefer sentences that state an outcome ("success", "faster", "convert") over context sentences."""
     return sorted(crits, key=lambda c: (not BAR.search(c), wc(c)))
-
-
-def fit_email(first, items, ask, lo=60, hi=80):
-    """first: opening sentence. items: [(priority, paragraph 1 or 2, sentence)] in display order. Adds by priority until the body is 60-80 words."""
-    n, keep = wc(first) + wc(ask), set()
-    for pr, _, s in sorted(items):
-        if n >= lo:
-            break
-        if n + wc(s) <= hi:
-            keep.add(s)
-            n += wc(s)
-    p1 = " ".join([first] + [s for _, p, s in items if p == 1 and s in keep])
-    p2 = " ".join(s for _, p, s in items if p == 2 and s in keep)
-    return "\n\n".join(x for x in (p1, p2, ask) if x)
 
 
 # ---------- the run: counters and flags ----------
@@ -332,6 +326,8 @@ AD_KINDS = [
 CRITERIA = re.compile(r"(?i)\b(faster|conversion|convert\w*|leads|raise more|reach|kpi\w*|success|measured)\b")
 DEST = re.compile(r"\b(Webflow|Contentful|Sanity|Storyblok|Sitecore|AEM|Adobe Experience Manager|WordPress VIP|HubSpot CMS)\b")
 PLATFORMS = re.compile(r"\b(Webflow|Contentful|Sanity|Storyblok|Sitecore|AEM|Adobe Experience Manager|WordPress VIP|HubSpot CMS|WordPress|Drupal|Squarespace|Wix|Shopify|TYPO3)\b")
+WEB_ROLE = re.compile(r"(?i)\b(?:web|website|front-?end|cms)\b")  # in the title
+WEB_DUTY = re.compile(r"(?i)\b(?:own|manage|maintain|run|update|publish|build)\w*\b[^.\n]{0,40}\b(?:website|web ?site|cms)\b")  # in the ad text
 LANGS = re.compile(r"\b(English|French|German|Spanish|Italian|Dutch|Portuguese|Swedish|Danish|Norwegian|Finnish|Polish|Japanese|Chinese|Korean|Arabic)\b")
 
 
@@ -437,8 +433,9 @@ def job_signals(domain, name, page, run):
         if pl:
             facts.append("Platforms named: " + ", ".join(pl))
         board = {"lever": "Lever", "greenhouse": "Greenhouse", "ashby": "Ashby", "workable": "Workable", "recruitee": "Recruitee"}[p["board"]]
-        events.append({"type": kind or "hiring", "strength": "strong" if kind else "medium", "date": p["date"].isoformat(),
-                       "evidence": ev if kind else "Open role: %s." % p["title"], "source": "%s job ad on %s" % (p["title"], board), "url": p["url"],
+        web = bool(WEB_ROLE.search(p["title"]) or WEB_DUTY.search(p["text"]))
+        events.append({"type": kind or "hiring", "strength": "strong" if kind or web else "medium", "date": p["date"].isoformat(),
+                       "evidence": ev if kind else "Open role: %s." % p["title"] if web else "Open role (adjacent): %s." % p["title"], "source": "%s job ad on %s" % (p["title"], board), "url": p["url"],
                        "title": p["title"], "notes": "; ".join(facts), "criteria": crit, "reports_to": m.group(1).strip() if m else ""})
     return events
 
@@ -712,13 +709,14 @@ def contact_block(main, ev, name, given, roles, cands, run):
 
 
 # ---------- steps 5 and 6: angle and drafts ----------
-def pick_proof(page, name, langs):
+def pick_proof(page, name, langs, main_type=""):
     # match on title and meta description only: full-page text mentions customers' industries too
     bits = re.findall(r"(?is)<title[^>]*>(.*?)</title>", page) + re.findall(r"(?is)<meta[^>]+(?:name|property)=[\"'](?:og:)?description[\"'][^>]*content=[\"']([^\"']*)", page)
     low = " ".join(bits + [name]).lower()
     tags = {t for t, rx in [("nonprofit", r"donat|charit|non-?profit|fundrais"), ("legal", r"legal (?:ai|tech|software)|law firm|attorney|lawyer|compliance software"), ("saas", r"\bsaas\b|software as a service")] if re.search(rx, low)}
     if langs:
         tags.add("multilingual")
+    tags |= {"rebrand": {"launch", "rebrand"}, "merger": {"launch", "merger"}, "event": {"campaigns"}}.get(main_type, set())
     try:
         proofs = json.loads(rd(os.path.join(HERE, "proof.json")))
     except Exception:  # noqa: BLE001
@@ -729,11 +727,6 @@ def pick_proof(page, name, langs):
 
 NUMWORD = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
 NUMS = {w.lower(): n for n, w in NUMWORD.items()}
-KIND = {"migration": "a CMS migration", "redesign": "a new website", "rebrand": "a rebrand", "bottleneck": "a goal of publishing without developers",
-        "hiring": "a hire for web, digital or brand work", "leader": "a new marketing, brand or digital leader", "merger": "a merger or acquisition", "event": "an event that needs pages"}
-OFFER = {FIT_WEB: "a marketing team publishes its own pages in Framer, without waiting for developers",
-         FIT_LAUNCH: "a communications team builds and edits a launch site itself in Framer",
-         FIT_TEAM: "a marketing team launches pages itself in Framer"}
 CHANNEL_WHY = "LinkedIn first: no verified work email yet. Switch to email first once you have a verified address and the topic is formal."
 
 
@@ -761,50 +754,83 @@ def subject_for(sig):
     return TYPES[sig["type"]]["subject"]
 
 
-def news_fact(sig, co):
+def news_headline(sig):
     h = re.split(r"\s+[|–—-]\s+(?=[^|–—-]*$)", (sig.get("headline") or "").strip())[0].rstrip(". ")
-    if not h or wc(h) > 22:
+    return "" if wc(h) > 22 else h
+
+
+def news_fact(sig, co):
+    h = news_headline(sig)
+    if not h:
         return "%s is %s" % (co, TYPES[sig["type"]]["doing"])
     return h if h.lower().startswith(co.lower()) or h[:2].isupper() or not h[1:2].islower() else h[0].lower() + h[1:]
+
+
+def flag(b, text):
+    fl = b.setdefault("flags", [])
+    if text not in [f["text"] for f in fl]:
+        fl.append({"kind": "check", "text": text})
+
+
+def ask_for(sig):
+    n = new_name(sig.get("headline", "")) if sig["type"] == "rebrand" else ""
+    if sig["type"] == "migration":
+        return "If the CMS choice is still open, worth a 20-minute chat?"
+    if n:
+        return "Worth a 20-minute chat about what %s needs on day one?" % n
+    return "Worth a 20-minute chat about the launch site?" if sig["type"] in ("rebrand", "merger") else "Worth a 20-minute chat?"
 
 
 def build_drafts(b, t):
     sig = b["signals"][b["score"]["main"]]
     ty = TYPES[sig["type"]]
     co, first, d = b["company"], (b["contact"]["name"].split()[0] if b["contact"]["name"] else "[first name]"), pdate(sig["date"])
-    jobad, title, sender = "title" in sig, sig.get("title", ""), b["sender"]
-    kind_phrase = KIND.get(sig["type"], ty["doing"])
+    jobad, title, sender, team = "title" in sig, sig.get("title", ""), b["sender"], b.get("team") or "[team]"
     crit = next((c for c in best_crit(sig.get("criteria", [])) if wc(c) <= 25 and BAR.search(c) and not DUTY.match(c)), "").rstrip(".")
     crit = re.sub(r"(?i)^success (?:means|is|looks like)\s*:?\s*", "", crit).replace("'", "’")
     proof = b["angle"]["proof"]
+    hl = news_headline(sig)
     if jobad:
-        first_line = "%s’s %s ad sets a clear bar: “%s.”" % (co, title, crit) if crit else "%s’s %s ad from %s describes %s." % (co, title, nice(d), kind_phrase)
+        p1 = "%s is %s, and the %s ad sets a clear bar: “%s.”" % (co, ty["doing"], title, crit) if crit else "%s is %s, per the %s ad from %s." % (co, ty["doing"], title, nice(d))
     else:
-        first_line = "I saw the news on %s that %s." % (nice(d), news_fact(sig, co))
-    items = [(3, 1, ty["fit"]), (2, 2, proof["claim"] if proof["name"] else "Teams use it to launch new pages and campaign sites themselves, without a new build each time."), (1, 2, ("In 20 minutes I can show how %s." % OFFER.get(ty["fit"], OFFER[FIT_TEAM])) if proof["name"] else "In 20 minutes I can show how that would work for %s." % co)]
-    ask = ty["q"]
+        p1 = ("%s is %s, per the news on %s: “%s.”" % (co, ty["doing"], nice(d), hl.rstrip("."))) if hl else "%s is %s, per the news on %s." % (co, ty["doing"], nice(d))
+    usually = "when page changes still go through developers, the languages drift out of sync and the new CMS ends up as slow as the old one" if sig["type"] == "migration" and language_count(sig.get("notes")) >= 2 else ty["usually"]
+    p2 = "What we usually see at Framer is that %s." % usually
+    who = "I’m %s, part of the %s team at Framer." % (sender, team)
+    if proof["name"]:
+        p3 = "%s We’ve worked with %s on %s: %s." % (who, proof["name"], proof["on"], proof["result"])
+    else:
+        p3 = "%s Teams use Framer to launch new pages and campaign sites themselves, without a new build each time." % who
+        flag(b, "No matching customer story. Pick one from framer.com/stories before sending.")
+    if "[Your name]" in sender or "[team]" in team:
+        flag(b, "Fill in your name and team before sending.")
+    ask = ask_for(sig)
     seq0, call_d = bday(t, 0), bday(t, 8)
     m1 = bday(call_d, 1)
     m2 = bday(m1, 1)
     ctx = ("the %s role at %s" % (title, co)) if jobad else "the news about %s" % co
-    note = ("how %s runs its site on Framer" % proof["name"]) if proof["name"] else ("the %s ad" % title if jobad else "the news")
+    note = ("%s’s result" % proof["name"]) if proof["name"] else ("the %s ad" % title if jobad else "the news")
     oq, oa = OBJECTIONS[ty["obj"]]
-    b["email"] = {"subject": subject_for(sig), "greeting": "Hi %s," % first, "body": fit_email(first_line, [i for i in items if i[2]], ask), "signoff": sender}
-    fact = ("saw the %s role at %s." % (title, co)) if jobad else "saw the news on %s that %s." % (nice(d), news_fact(sig, co))
-    b["linkedin"] = next(x for x in ("Hi %s, %s %s" % (first, fact, ask), "Hi %s, %s" % (first, ask), ask) if len(x) < 200)
+    b["email"] = {"subject": subject_for(sig), "greeting": "Hi %s," % first, "body": "\n\n".join((p1, p2, p3, ask)), "signoff": "Have a great day,\n" + sender}
+    problem = ("saw the %s role at %s" % (title, co)) if jobad else ("saw the %s news: “%s”" % (nice(d), hl.rstrip(".")) if hl else "saw the news on %s that %s" % (nice(d), news_fact(sig, co)))
+    short_problem = ("saw the %s role at %s" % (title, co)) if jobad else "saw the news"
+    tail = " while the CMS is still open" if sig["type"] == "migration" else ""
+    chat = "Worth a 20-minute chat%s?" % tail
+    pr = ["%s runs its site on Framer: %s." % (proof["name"], proof["short"])] if proof["name"] else []
+    b["linkedin"] = next(x for x in (" ".join(["Hi %s, %s." % (first, problem)] + pr + [chat]), "Hi %s, %s. %s" % (first, problem, chat), "Hi %s, %s. %s" % (first, short_problem, chat), "Hi %s, %s" % (first, chat)) if len(x) < 300)
     b["call"] = {"opener": "Hi %s, it’s %s from Framer. I’m calling about %s. I sent a note about %s. Is now a bad time for a quick question?" % (first, sender, ctx, note),
-                 "questions": [ask, "The ad mentions “%s.” How do you measure that today?" % crit if crit else "How will you know the new site is working? The sources don’t say what success looks like."],
+                 "questions": [ty["q"], "The ad mentions “%s.” How do you measure that today?" % crit if crit else "How will you know the new site is working? The sources don’t say what success looks like."],
                  "objection": {"q": oq, "a": oa},
                  "ask": "Would 20 minutes on %s, or %s, work? I’ll bring %s and show how it could work for %s. If those dates are tight, the week after." % (
                      long(m1), long(m2), "%s’s setup" % proof["name"] if proof["name"] else "an example", co)}
     b["channel_why"] = CHANNEL_WHY
     b["sequence"] = ("Pre-warm: like or comment on their post about the signal if there is one; otherwise view their profile and follow %s (Day 1, %s) → "
-                     "LinkedIn: connection note with the one question (Day 2, %s) → Email: proof point against their success criteria, once you have a verified address (Day 6, %s) → "
+                     "LinkedIn: connection note with the problem, a customer result and a 20-minute ask (Day 2, %s) → Email: the full problem, what usually happens, the customer result and the ask, once you have a verified address (Day 6, %s) → "
                      "Call: check the decision and ask for 20 minutes (Day 9, %s)") % (co, short(seq0), short(bday(t, 1)), short(bday(t, 5)), short(call_d))
 
 
 # ---------- the pipeline ----------
-def build(domain, company="", contact="", peers=(), sender="", no_search=False, logo=True):
+def build(domain, company="", contact="", peers=(), sender="", no_search=False, logo=True, team=""):
     t, run = today(), Run(no_search)
     name, plat, page, final = company_info(domain, run, company)
     tasks = {"jobs": (job_signals, 60, (domain, name, page, run)), "news": (news_signals, 90, (name, run)), "cx": (support_complexity, 120, (domain, list(peers))),
@@ -841,10 +867,12 @@ def build(domain, company="", contact="", peers=(), sender="", no_search=False, 
     c = contact_block(main["type"] if main else "", main, name, contact, roles, cands, run)
     # a named leader in a news headline is the better contact when no one was given
     langs = (main or {}).get("notes", "").count("Languages")
-    proof = pick_proof(page, name, langs)
+    proof = pick_proof(page, name, langs, main["type"] if main else "")
     b = {"company": name, "domain": domain, "run_date": t.isoformat(), "sender": sender or os.environ.get("BRIEF_SENDER") or "[Your name]",
-         "platform": plat, "signals": signals, "supporting": support, "leads": leads, "contact": c}
+         "team": team or os.environ.get("BRIEF_TEAM") or "[team]", "platform": plat, "signals": signals, "supporting": support, "leads": leads, "contact": c}
     b["score"] = sc
+    b["flags"] = run.flags
+    run.flag("check", "LinkedIn engagement with competitors or adjacent tools (Webflow, WordPress agencies, headless CMS) was not checked. Look at the contact's recent public activity by hand.")
     ty = TYPES[main["type"]] if main else None
     crit = best_crit((main or {}).get("criteria") or [])
     b["angle"] = {"doing": main["evidence"] if main else "No dated signal found.",
@@ -862,7 +890,6 @@ def build(domain, company="", contact="", peers=(), sender="", no_search=False, 
         b["email"] = b["linkedin"] = b["call"] = None
         b["sequence"] = ""
         run.flag("check", "No signal found, so no drafts. Unknown is a valid answer: check the newsroom and careers page by hand.")
-    b["flags"] = run.flags
     b["method"] = {"searches": run.searches, "notes": ["Job boards: Lever, Greenhouse, Ashby, Workable, Recruitee APIs (no key).",
                    "News: %s." % ("Firecrawl news search (4 queries, last year, kept items from the last 6 months)" if run.fc or run.searches else "Google News RSS (keyless)"),
                    "Supporting checks: sitemap page count, website stack scan, localization sitemap comparison. Sitemap dates can reflect republishing."]}
@@ -928,7 +955,7 @@ def render_md(b):
     L += ["## 1. Signal", "", "Score: **%d** — %s" % (b["score"]["value"], b["score"]["explanation"]), ""]
     L += ["| Type | Strength | Date | Evidence | Source |", "|---|---|---|---|---|"]
     for s in b["signals"]:
-        L.append("| %s | %s | %s | %s | %s |" % (TYPES.get(s["type"], {}).get("label", s["type"]), s["strength"], s["date"], s["evidence"].replace("|", "/") + (" " + s["notes"] if s.get("notes") else ""), link(s["source"], s["url"], True)))
+        L.append("| %s | %s | %s | %s | %s |" % (lab(s), s["strength"], s["date"], s["evidence"].replace("|", "/") + (" " + s["notes"] if s.get("notes") else ""), link(s["source"], s["url"], True)))
     if not b["signals"]:
         L.append("| None found | | | | |")
     for l in b.get("leads", []):
@@ -970,7 +997,7 @@ h3{margin:18px 0 6px;font-size:15px}a{color:var(--acc)}p{margin:0 0 8px}ul,ol{ma
 .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}.logo{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;flex:none}
 .card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--soft)}.card p:last-child{margin:0}
 .chip{display:inline-block;font-size:11px;font-weight:600;border-radius:99px;padding:1px 9px;border:1px solid currentColor;margin-right:6px;vertical-align:1px}
-.strong,.verified,.pass{color:var(--ok)}.medium,.unverified{color:var(--warn)}.weak,.absent,.na{color:var(--mut)}.fail{color:var(--bad)}
+.strong,.verified,.pass{color:var(--ok)}.medium,.unverified{color:var(--warn)}.weak,.absent,.na,.timing{color:var(--mut)}.fail{color:var(--bad)}
 .draft{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin-left:8px;vertical-align:4px;color:var(--mut)}
 .stop{border:2px solid var(--bad);background:var(--badbg);border-radius:12px;padding:10px 14px;margin:12px 0}.stop b{color:var(--bad)}
 .why{font-size:17px;margin:10px 0}.draftbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap;background:var(--bg)}
@@ -988,7 +1015,7 @@ def render_html(b, logo=""):
     h.append('<h2>1. Signal</h2><p class="score">Score <b>%d</b> · %s</p>' % (b["score"]["value"], e(b["score"]["explanation"])))
     for s in b["signals"]:
         h.append('<div class="card"><p><span class="chip %s">%s</span><b>%s</b> · %s</p><p>%s</p>%s<p>%s%s</p></div>' % (
-            s["strength"], s["strength"], e(TYPES.get(s["type"], {}).get("label", s["type"])), e(s["date"]), e(s["evidence"]),
+            s["strength"], s["strength"], e(lab(s)), e(s["date"]), e(s["evidence"]),
             '<p><small>%s</small></p>' % e(s["notes"]) if s.get("notes") else "", link(s["source"], s["url"]),
             "".join(" · " + link(a, u) for a, u in s.get("also", []))))
     if not b["signals"]:
@@ -1057,7 +1084,7 @@ def summary(b, d):
     c = b["contact"]
     stops = sum(1 for f in b["flags"] if f["kind"] == "stop")
     print("%s (%s) — %s" % (b["company"], b["domain"], DRAFT))
-    print("Top signal: %s" % ("%s, %s (%s), score %d" % (TYPES[top["type"]]["label"], top["strength"], top["date"], b["score"]["value"]) if top else "none found, score 0"))
+    print("Top signal: %s" % ("%s, %s (%s), score %d" % (lab(top), top["strength"], top["date"], b["score"]["value"]) if top else "none found, score 0"))
     print("Contact: %s" % (("%s, %s" % (c["name"], c["title"])) if c["name"] else "no name found; target role %s" % c["title"]))
     print("Supporting: %s" % ", ".join("%s %s" % (s["name"].lower(), s["status"]) for s in b["supporting"]))
     print("Flags: %d (%d stop)" % (len(b["flags"]), stops))
@@ -1069,7 +1096,10 @@ def summary(b, d):
 def demo(out):
     items = []
     for slug, dom in DEMO:
-        b = finalize(json.loads(rd(os.path.join(HERE, "demo", slug + ".json"))))
+        b = json.loads(rd(os.path.join(HERE, "demo", slug + ".json")))
+        b["score"] = score(b["signals"], pdate(b["run_date"]))
+        build_drafts(b, pdate(b["run_date"]))  # drafts are generated from the stored signals, never stored
+        b = finalize(b)
         path = os.path.join(HERE, "demo", b.pop("logo", ""))
         b["_logo"] = "data:image/png;base64," + base64.b64encode(rd(path, "rb")).decode() if os.path.isfile(path) else ""
         d, logo = write(b, out)
@@ -1087,6 +1117,7 @@ def main(argv=None):
     ap.add_argument("--contact", help='"Full Name, Title"')
     ap.add_argument("--peers", default="", help="comma-separated peer domains")
     ap.add_argument("--sender", default="")
+    ap.add_argument("--team", default="", help="your Framer team, used in the email (env BRIEF_TEAM)")
     ap.add_argument("--no-search", action="store_true")
     ap.add_argument("--live", action="store_true", help="with demo: re-run the live pipeline")
     ap.add_argument("--out", default="briefs")
@@ -1106,7 +1137,7 @@ def main(argv=None):
         return 2
     for dom in doms:
         t0 = time.time()
-        b = finalize(build(dom, (a.company or "").strip(), (a.contact or "").strip(), peers, a.sender.strip(), a.no_search))
+        b = finalize(build(dom, (a.company or "").strip(), (a.contact or "").strip(), peers, a.sender.strip(), a.no_search, team=a.team.strip()))
         d, _ = write(b, a.out)
         summary(b, d)
         print("Took %ds" % (time.time() - t0))

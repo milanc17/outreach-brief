@@ -38,6 +38,7 @@ jobs:
     env:
       FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
       BRIEF_SENDER: ${{ vars.BRIEF_SENDER }}
+      BRIEF_TEAM: ${{ vars.BRIEF_TEAM }}
       IN_DOMAIN: ${{ inputs.domain }}
       IN_CONTACT: ${{ inputs.contact }}
       IN_PEERS: ${{ inputs.peers }}
