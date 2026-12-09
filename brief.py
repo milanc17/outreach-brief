@@ -135,6 +135,8 @@ TYPES = {
                        q="Who builds new pages today?", risk="The bottleneck may be a process problem, not a platform problem."),
     "merger": dict(usually="when the combined company’s site waits on two platforms and two teams, it launches late or thin", label="Acquisition or merger", strength="medium", doing="going through a merger or acquisition", subject="Merger and site", fit=FIT_LAUNCH, obj="closing",
                    q="Is a site for the combined company planned for closing day?", risk="The team may not discuss the combined company before closing."),
+    "merger_done": dict(usually="after a merger closes, the combined company’s site often stays on two platforms and two teams, so the new brand launches late or thin", label="Acquisition or merger", strength="medium", doing="completing a merger or acquisition", subject="Post-merger site", fit=FIT_LAUNCH, obj="agency",
+                        q="Which platform will the combined company’s site run on, and who owns it?", risk="The combined team may already have chosen a platform and an agency."),
     "leader": dict(usually="new marketing leaders spend their first months waiting on developer tickets for page changes", label="New leader", strength="strong", doing="welcoming a new marketing, brand or digital leader", subject="New role", fit=FIT_TEAM, obj="generic",
                    q="What are your first priorities for the website?", risk="A new leader may keep the current platform and agency for the first months."),
     "hiring": dict(usually="when a new hire inherits a site only developers can change, their first months go into tickets instead of pages", label="Hiring for the website", strength="medium", doing="hiring for web, digital or brand roles", subject="Web hiring", fit=FIT_TEAM, obj="generic",
@@ -151,6 +153,11 @@ OBJECTIONS = {
     "closing": ("“We can’t discuss that before it closes.”", "Understood. I’m not asking about the deal, only how your team plans to publish the site. If it’s easier, we can talk after closing."),
     "generic": ("“We’re happy with our setup.”", "Good to hear. I’m only asking how a new page goes live today. If it’s quick and your team does it alone, I’ll leave it there."),
 }
+
+
+def tinfo(sig):
+    """Type entry for a signal: a completed merger gets its own wording, not the 'closing day' questions."""
+    return TYPES["merger_done" if sig["type"] == "merger" and sig.get("completed") else sig["type"]]
 
 
 def lab(s):
@@ -479,6 +486,41 @@ def classify_news(title):
     return None, None
 
 
+COMPLETED = re.compile(r"(?i)\b(?:complet\w+|clos(?:es|ed|ing)|finali[sz]\w+)\b[^.]{0,40}\b(?:merger|acquisition|takeover|deal)\b|\b(?:merger|acquisition|takeover|deal)\b[^.]{0,20}\b(?:completed|closed|finali[sz]ed)\b")
+NOT_YET = re.compile(r"(?i)\b(?:following|after|upon|once|until|before|when|expected|to|will|set to)\s+(?:be\s+)?(?:a\s+|the\s+)?(?:complet\w+|clos\w+|finali[sz]\w+)")
+CAPS = re.compile(r"\b[A-Z][a-zA-Z]{3,}\b")
+GENERIC = {"announce", "announces", "announced", "name", "names", "named", "company", "group", "rebrand", "brand", "news", "with", "over", "amid", "after"}
+
+
+def _topic(title):
+    return re.split(r"\s+[|–—-]\s+(?=[^|–—-]*$)", title)[0]  # drop the " - Publisher" tail
+
+
+def tag_events(events, name):
+    """Merger status and deal linking, on dated news events (mutates them).
+    - completed: the newest 'completed' merger headline is not older than any merger headline (pending wins on a newer one).
+    - same deal: a rebrand that names a party also named in a merger headline (or is itself about a merger) is one event with the merger, so it scores once.
+    ponytail: proper-noun overlap, not entity resolution; swap in an LLM or a name list if it mislinks."""
+    mer = [e for e in events if e["type"] == "merger"]
+    if not mer:
+        return
+    done = [e["date"] for e in mer if COMPLETED.search(e["headline"]) and not NOT_YET.search(e["headline"])]
+    last = max(e["date"] for e in mer)
+    closed = bool(done) and max(done) >= last
+    if closed:
+        for e in mer:
+            e["completed"] = True
+    own = {w.lower() for w in re.findall(r"[A-Za-z]{3,}", name)}
+    known = set().union(*({w.lower() for w in CAPS.findall(_topic(e["headline"]))} for e in mer)) - own - GENERIC
+    for e in events:
+        if e["type"] == "merger" or (e["type"] == "rebrand" and (known & ({w.lower() for w in CAPS.findall(_topic(e["headline"]))} - own - GENERIC) or re.search(NEWS[2][1], e["headline"]))):
+            e["event"] = "deal"
+            if e["type"] == "rebrand" and not closed:
+                # the new name takes effect when the pending deal closes: an upcoming rebrand is strong (GTM Signals), the merger is its cause
+                e["strength"] = "strong"
+                e["new_name"] = next((n for n in (new_name(m["headline"]) for m in mer) if n), "")
+
+
 def news_signals(name, run):
     t, items, rss = today(), [], False
     qs = ["%s rebrand new name" % name, "%s acquisition merger" % name,
@@ -524,6 +566,7 @@ def news_signals(name, run):
                 continue
             events.append({"type": kind, "strength": strength, "date": d.isoformat(), "evidence": title + (". Date is approximate: the news listing says “%s”." % date if approx else ""),
                            "source": "News: " + label, "url": url, "approx": approx, "headline": title, "notes": "Google redirect link" if rss else ""})
+    tag_events(events, name)
     return events, leads
 
 
@@ -740,8 +783,12 @@ def language_count(notes):
 
 
 def new_name(headline):
-    m = re.search(r"(?:renam\w*(?:\s+itself)?(?:\s+(?:to|as))?|will be called|to be called|rebrand\w*\s+(?:itself\s+)?as|new name[:,]?)\s+[“\"']?([A-Z][\w-]*)", headline or "")
+    m = re.search(r"(?:renam\w*(?:\s+itself)?(?:\s+(?:to|as))?|will be called|to be called|(?:to|will) be named|rebrand\w*\s+(?:itself\s+)?as|new name[:,]?)\s+[“\"']?([A-Z][\w-]*)", headline or "")
     return m.group(1) if m else ""
+
+
+def nm(sig):
+    return sig.get("new_name") or new_name(sig.get("headline", ""))
 
 
 def subject_for(sig):
@@ -749,9 +796,9 @@ def subject_for(sig):
     n = language_count(sig.get("notes"))
     if sig["type"] == "migration" and 2 <= n <= 10:
         return "%s languages, one CMS" % NUMWORD[n]
-    if sig["type"] == "rebrand" and new_name(sig.get("headline", "")):
-        return "%s at launch" % new_name(sig["headline"])
-    return TYPES[sig["type"]]["subject"]
+    if sig["type"] == "rebrand" and nm(sig):
+        return "%s at launch" % nm(sig)
+    return tinfo(sig)["subject"]
 
 
 def news_headline(sig):
@@ -762,7 +809,7 @@ def news_headline(sig):
 def news_fact(sig, co):
     h = news_headline(sig)
     if not h:
-        return "%s is %s" % (co, TYPES[sig["type"]]["doing"])
+        return "%s is %s" % (co, tinfo(sig)["doing"])
     return h if h.lower().startswith(co.lower()) or h[:2].isupper() or not h[1:2].islower() else h[0].lower() + h[1:]
 
 
@@ -773,7 +820,7 @@ def flag(b, text):
 
 
 def ask_for(sig):
-    n = new_name(sig.get("headline", "")) if sig["type"] == "rebrand" else ""
+    n = nm(sig) if sig["type"] == "rebrand" else ""
     if sig["type"] == "migration":
         return "If the CMS choice is still open, worth a 20-minute chat?"
     if n:
@@ -783,7 +830,7 @@ def ask_for(sig):
 
 def build_drafts(b, t):
     sig = b["signals"][b["score"]["main"]]
-    ty = TYPES[sig["type"]]
+    ty = tinfo(sig)
     co, first, d = b["company"], (b["contact"]["name"].split()[0] if b["contact"]["name"] else "[first name]"), pdate(sig["date"])
     jobad, title, sender, team = "title" in sig, sig.get("title", ""), b["sender"], b.get("team") or "[team]"
     crit = next((c for c in best_crit(sig.get("criteria", [])) if wc(c) <= 25 and BAR.search(c) and not DUTY.match(c)), "").rstrip(".")
@@ -873,7 +920,7 @@ def build(domain, company="", contact="", peers=(), sender="", no_search=False, 
     b["score"] = sc
     b["flags"] = run.flags
     run.flag("check", "LinkedIn engagement with competitors or adjacent tools (Webflow, WordPress agencies, headless CMS) was not checked. Look at the contact's recent public activity by hand.")
-    ty = TYPES[main["type"]] if main else None
+    ty = tinfo(main) if main else None
     crit = best_crit((main or {}).get("criteria") or [])
     b["angle"] = {"doing": main["evidence"] if main else "No dated signal found.",
                   "criteria": ("“%s” (%s)" % (crit[0].rstrip("."), main["source"])) if crit else "Not found. Assumption: the team wants pages live faster and more visitors converting. Ask how they measure it.",

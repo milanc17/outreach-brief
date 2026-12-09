@@ -63,6 +63,59 @@ class Scoring(unittest.TestCase):
         self.assertEqual(brief.score([sig("partnership", "weak", "2026-11-20")], T)["value"], 0)  # weak never scores
 
 
+def ev(type_, headline, date, strength="medium"):
+    return dict(type=type_, strength=strength, date=date, headline=headline, evidence=headline, source="News", url="https://e.com/" + headline[:8])
+
+
+class NewsEvents(unittest.TestCase):
+    AKZO = [ev("merger", "UK watchdog considers AkzoNobel, Axalta remedies for proposed $25 billion merger - Reuters", "2026-11-25"),
+            ev("merger", "AkzoNobel & Axalta to be named Axanzo following completed merger - Woodworking Network", "2026-10-20"),
+            ev("rebrand", "AkzoNobel and Axalta Announce New Name - Trade Only Today", "2026-10-16")]
+
+    def test_pending_merger_stays_pending(self):  # "following completed merger" is future tense, and a newer regulator story exists
+        e = [dict(x) for x in self.AKZO]
+        brief.tag_events(e, "AkzoNobel")
+        self.assertFalse(any(x.get("completed") for x in e))
+
+    def test_completed_merger(self):
+        e = [ev("merger", "AkzoNobel completes merger with Axalta - Reuters", "2026-12-01"), ev("merger", "UK regulator clears AkzoNobel Axalta merger", "2026-11-20")]
+        brief.tag_events(e, "AkzoNobel")
+        self.assertTrue(all(x.get("completed") for x in e))
+        s = e[0]
+        self.assertNotIn("closing day", brief.tinfo(s)["q"])
+        self.assertIn("completing", brief.tinfo(s)["doing"])
+
+    def test_newer_pending_beats_older_completed(self):
+        e = [ev("merger", "AkzoNobel completes acquisition of Foo", "2026-08-01"), ev("merger", "AkzoNobel to buy Bar in new deal", "2026-11-20")]
+        brief.tag_events(e, "AkzoNobel")
+        self.assertFalse(any(x.get("completed") for x in e))
+
+    def test_rename_from_the_merger_scores_once(self):
+        e = [dict(x) for x in self.AKZO]
+        brief.tag_events(e, "AkzoNobel")
+        self.assertEqual({x["event"] for x in e if x["type"] in ("merger", "rebrand")}, {"deal"})
+        r = brief.score(e, T)
+        self.assertEqual(r["value"], 4)  # one event, not 4 + 1
+        self.assertEqual(e[r["main"]]["type"], "rebrand")  # the cause (merger) doesn't outrank the upcoming rebrand
+
+    def test_upcoming_rebrand_takes_the_new_name(self):
+        e = [dict(x) for x in self.AKZO]
+        brief.tag_events(e, "AkzoNobel")
+        rb = e[2]
+        self.assertEqual((rb["strength"], brief.subject_for(rb)), ("strong", "Axanzo at launch"))
+
+    def test_rebrand_after_closing_is_medium(self):
+        e = [ev("merger", "AkzoNobel completes merger with Axalta", "2026-12-01"), ev("rebrand", "AkzoNobel and Axalta announce new name", "2026-10-16")]
+        brief.tag_events(e, "AkzoNobel")
+        self.assertEqual(e[1]["strength"], "medium")
+
+    def test_unrelated_rebrand_still_counts(self):
+        e = [ev("merger", "AkzoNobel, Axalta merger heads to vote - Reuters", "2026-11-25"), ev("rebrand", "AkzoNobel unveils new logo for decorative paints - Paint Mag", "2026-11-10")]
+        brief.tag_events(e, "AkzoNobel")
+        self.assertNotIn("event", e[1])
+        self.assertEqual(brief.score(e, T)["value"], 3)
+
+
 class Style(unittest.TestCase):
     def draft(self, **kw):
         body = " ".join(["word"] * 89) + "? What we usually see at Framer is x. Acme."
